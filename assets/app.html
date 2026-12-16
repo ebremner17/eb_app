@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ericbremner.ca</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b1f4b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Eric">
+<link rel="manifest" href="__MANIFEST__">
+<link rel="apple-touch-icon" href="__ASSETS__/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="__ASSETS__/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f8,#070f26);--band:#0b1f4b;--panel:light-dark(#fff,#0f1d42);--ink:light-dark(#111827,#eef1f7);--mute:light-dark(#5b6475,#a3adc2);--line:light-dark(#dde1ea,#24345f);--acc:#e0115f;--ok:light-dark(#0b7a43,#4ad295);--eric:#0044ff;--sarah:#f3c5ff;--none:light-dark(#e9ecef,#2a3760)}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Red Hat Text",system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+header{background:var(--band);color:#fff;padding:calc(14px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 0 calc(16px + env(safe-area-inset-left));position:sticky;top:0;z-index:5}
+header>div,main{max-width:900px;margin:0 auto}
+.top{display:flex;align-items:center;gap:12px}
+header h1{font:800 clamp(22px,5vw,32px)/1.05 "Red Hat Display",system-ui,sans-serif;margin:0;flex:1}
+.who{font-size:14px;color:#c9d3ea;text-align:right}
+.who a{color:#fff;display:inline-block;min-height:44px;line-height:44px}
+nav{display:flex;gap:4px;margin-top:12px;overflow-x:auto}
+nav a{flex:1;text-align:center;color:#c9d3ea;text-decoration:none;font-weight:700;padding:12px 10px;min-height:44px;border-radius:10px 10px 0 0;white-space:nowrap}
+nav a[aria-selected=true]{background:var(--bg);color:var(--ink)}
+nav a:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
+main{padding:18px calc(16px + env(safe-area-inset-right)) 64px calc(16px + env(safe-area-inset-left))}
+[hidden]{display:none!important}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 180px;gap:14px}
+@media(max-width:560px){.row{grid-template-columns:minmax(0,1fr)}}
+label,.lbl{display:block;font-weight:500;font-size:14px;margin-bottom:6px;color:var(--mute)}
+input,select{width:100%;font:inherit;font-size:16px;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+#title{font:700 20px "Red Hat Display",sans-serif}
+input:focus,#ed:focus{outline:2px solid var(--acc);outline-offset:1px}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0;overflow-wrap:anywhere}
+.heroes{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 6px}
+.heroes button{flex:none;scroll-snap-align:start;width:84px;height:84px;padding:0;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--mute);font:500 13px "Red Hat Text",sans-serif;cursor:pointer;overflow:hidden}
+.heroes button img{width:100%;height:100%;object-fit:cover;display:block}
+.heroes button[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.tools{display:flex;flex-wrap:wrap;gap:6px;padding:6px;border:1px solid var(--line);border-bottom:0;border-radius:10px 10px 0 0;background:var(--bg);margin-top:16px;position:sticky;top:calc(104px + env(safe-area-inset-top));z-index:2}
+.tools button{min-height:40px;min-width:44px;padding:0 12px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--ink);font:500 15px "Red Hat Text",sans-serif;cursor:pointer}
+.tools button[aria-pressed=true]{background:var(--panel);border-color:var(--line);color:var(--acc)}
+.tools span{flex:1}.tools small{align-self:center;color:var(--mute);font-size:13px;padding-right:6px}
+#ed{min-height:280px;padding:16px;border:1px solid var(--line);border-radius:0 0 10px 10px;background:var(--panel);font-size:17px;line-height:1.65}
+#ed h2{font:700 25px/1.2 "Red Hat Display",sans-serif;margin:22px 0 8px}
+#ed h3{font:700 20px/1.25 "Red Hat Display",sans-serif;margin:18px 0 6px}
+#ed p{margin:0 0 12px}#ed>:first-child{margin-top:0}
+#ed:empty::before{content:attr(data-ph);color:var(--mute)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.actions span{flex:1}
+.btn{min-height:46px;padding:0 20px;border-radius:10px;font:700 16px "Red Hat Text",sans-serif;cursor:pointer;border:2px solid light-dark(var(--band),#c9d3ea);background:transparent;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center}
+.btn.alt{border-color:var(--line)}
+.btn.go{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn:focus-visible,.tools button:focus-visible,.heroes button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.msg{margin-top:16px;padding:12px 14px;border-radius:10px;border:1px solid var(--line);overflow-wrap:anywhere}
+.msg:empty{display:none}.msg.err{border-color:var(--acc)}.msg.ok{border-color:var(--ok)}
+.msg a{color:var(--acc);font-weight:700}
+.picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pick{position:relative;display:grid;place-items:center;text-align:center;gap:4px;border:2px dashed var(--line);border-radius:14px;padding:22px 12px;background:var(--panel);cursor:pointer;min-height:110px}
+.pick b{font:800 20px "Red Hat Display",sans-serif}
+.pick span{font-size:13px;color:var(--mute)}
+.pick input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.pick:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+#items{display:grid;gap:12px;margin-top:16px}
+.item{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}
+.item img{width:96px;height:96px;object-fit:cover;border-radius:10px;background:var(--none)}
+.item .st{font-size:14px;margin-top:6px;overflow-wrap:anywhere}.item .st.err{color:var(--acc)}.item .st.ok{color:var(--ok);font-weight:700}
+.item .rm{background:none;border:0;color:var(--mute);min-height:44px;padding:0;cursor:pointer;font:inherit;text-decoration:underline}
+h2.sub{font:800 20px "Red Hat Display",sans-serif;margin:24px 0 10px}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}
+.gallery img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:var(--none);display:block}
+.now{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px}
+.now div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.now small{display:block;color:var(--mute);font-size:13px}
+.now strong{display:block;font:800 24px/1.15 "Red Hat Display",sans-serif;margin-top:4px}
+.now span{display:block;font-size:14px;color:var(--mute);margin-top:4px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mute);margin:0 0 12px;align-items:center}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
+.legend .btn{margin-left:auto;min-height:40px;padding:0 14px;font-size:14px}
+.month h2{font:800 22px "Red Hat Display",sans-serif;margin:0 0 4px}
+.tot{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin-bottom:12px}
+.tot b{color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.dow{font-size:12px;color:var(--mute);text-align:center;font-weight:700}
+.day{min-height:86px;border:1px solid var(--line);border-radius:8px;padding:4px 4px 0;display:flex;flex-direction:column;font-size:12px;line-height:1.25;background:var(--bg);overflow:hidden}
+.day.today{outline:2px solid var(--acc);outline-offset:-1px}
+.day .n{font-weight:700;font-size:13px}
+.day .oc{color:var(--acc);font-weight:700;overflow-wrap:anywhere}
+.day .lb,.day .tr{color:var(--mute);overflow-wrap:anywhere}
+.day .x{font-weight:700}
+.bar{margin-top:auto;display:flex;height:10px;overflow:hidden;margin-inline:-4px}
+.bar span{display:block;height:100%}
+.e{background:var(--eric)}.s{background:var(--sarah)}.u{background:var(--none)}
+.pad{border:0;background:none}
+@media(max-width:560px){.day{min-height:64px;font-size:10.5px}.day .lb,.day .tr{display:none}}
+.more{margin-bottom:16px}
+</style>
+</head>
+<body>
+<header><div>
+  <div class="top">
+    <h1>ericbremner.ca</h1>
+    <div class="who"><span id="who"></span><br><a id="logout" href="#">Sign out</a></div>
+  </div>
+  <nav role="tablist" aria-label="Sections">
+    <a href="#blog" role="tab" id="t-blog" aria-controls="blog">New blog</a>
+    <a href="#media" role="tab" id="t-media" aria-controls="media">Media</a>
+    <a href="#schedule" role="tab" id="t-schedule" aria-controls="schedule">Schedule</a>
+  </nav>
+</div></header>
+<main>
+  <section id="blog" role="tabpanel" aria-labelledby="t-blog">
+    <div class="card">
+      <div class="row">
+        <div><label for="title">Title</label><input id="title" placeholder="What's this post called?" autocomplete="off" enterkeyhint="next"></div>
+        <div><label for="date">Post date</label><input id="date" type="date"></div>
+      </div>
+      <div class="note" id="path">ericbremner.ca/blog/…</div>
+      <div style="margin-top:16px"><span class="lbl" id="heroLbl">Hero image</span>
+        <div class="heroes" id="heroes" role="group" aria-labelledby="heroLbl"><button type="button" data-id="" aria-pressed="true">None</button></div></div>
+      <div class="tools" role="toolbar" aria-label="Text style">
+        <button type="button" data-tag="h2" aria-pressed="false">Heading</button>
+        <button type="button" data-tag="h3" aria-pressed="false">Subheading</button>
+        <button type="button" data-tag="p" aria-pressed="true">Text</button>
+        <span></span><small id="count">0 words</small>
+      </div>
+      <div id="ed" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Post body" data-ph="Start writing. Each Heading starts a new section on the post."></div>
+      <div class="actions">
+        <button class="btn alt" id="clear" type="button">Clear</button><span></span>
+        <button class="btn" id="draft" type="button">Save draft</button>
+        <button class="btn go" id="pub" type="button">Publish</button>
+      </div>
+      <div class="msg" id="bmsg" role="status" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section id="media" role="tabpanel" aria-labelledby="t-media" hidden>
+    <div class="picks">
+      <label class="pick"><b>Photos</b><span>Choose from your library</span><input type="file" id="files" accept="image/*" multiple></label>
+      <label class="pick"><b>Camera</b><span>Take a picture now</span><input type="file" id="cam" accept="image/*" capture="environment"></label>
+    </div>
+    <div id="items"></div>
+    <div class="actions" id="mact" hidden>
+      <button class="btn alt" id="mclear" type="button">Remove all</button><span></span>
+      <button class="btn go" id="up" type="button">Upload</button>
+    </div>
+    <div class="msg" id="mmsg" role="status" aria-live="polite"></div>
+    <h2 class="sub">On your site</h2>
+    <div class="gallery" id="gallery"></div>
+  </section>
+
+  <section id="schedule" role="tabpanel" aria-labelledby="t-schedule" hidden>
+    <div class="now" id="now"></div>
+    <div class="legend"><span><i class="e"></i>Eric</span><span><i class="s"></i>Sarah</span><span><i class="u"></i>Unassigned</span><button class="btn alt" id="reload" type="button">Refresh</button></div>
+    <button class="btn alt more" id="earlier" type="button" hidden>Show earlier months</button>
+    <div id="months"><div class="card">Loading the schedule…</div></div>
+    <div class="note" id="fresh"></div>
+  </section>
+</main>
+<script id="boot" type="application/json">__BOOT__</script>
+<script>
+{
+  const B=JSON.parse(document.getElementById('boot').textContent);
+  const KEY='ebBlogDraft',SKEY='ebScheduleCopy';
+  const $=id=>document.getElementById(id);
+  const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  const pad=n=>String(n).padStart(2,'0');
+  const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+  const today=()=>ymd(new Date());
+  const slug=s=>s.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/['’]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  const store={get(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
+  const say=(el,text,kind,link)=>{el.className='msg '+(kind||'');el.textContent=text;if(link&&link.href){el.append(' ');const a=document.createElement('a');a.href=link.href;a.textContent=link.label;el.append(a)}};
+  $('who').textContent=B.user;$('logout').href=B.logout;
+
+  // ---------- talking to the site ----------
+  let token=null;
+  async function csrf(){if(!token){const r=await fetch(B.api.token,{credentials:'same-origin'});token=await r.text()}return token}
+  class SiteError extends Error{constructor(m,code){super(m);this.code=code}}
+  async function api(url,{method='GET',json,form}={}){
+    const headers={Accept:'application/json'};let body;
+    if(method!=='GET'){headers['X-CSRF-Token']=await csrf()}
+    if(json){headers['Content-Type']='application/json';body=JSON.stringify(json)}
+    if(form)body=form;
+    let r;
+    try{r=await fetch(url,{method,headers,body,credentials:'same-origin'})}
+    catch{throw new SiteError('No connection to ericbremner.ca. Check your internet and try again.','offline')}
+    let data=null;try{data=await r.json()}catch{}
+    if(r.ok)return data||{};
+    if(r.status===403||r.status===401){
+      const s=await fetch('/user/login_status?_format=json',{credentials:'same-origin'}).then(x=>x.json()).catch(()=>null);
+      if(s===0)throw new SiteError('You’ve been signed out.','auth');
+      if(method!=='GET'&&!data?.message){token=null}
+    }
+    throw new SiteError(data?.message||`The site answered ${r.status}.`,r.status>=500?'server':'refused');
+  }
+  function showErr(el,e,unsureText){
+    if(e?.code==='auth'){say(el,'You’ve been signed out.','err',{href:B.login,label:'Sign in again'});return}
+    say(el,e?.code==='server'&&unsureText?unsureText:(e?.message||'Something went wrong.'),'err');
+  }
+
+  // ---------- blog ----------
+  const ed=$('ed'),title=$('title'),date=$('date');
+  let hero='';
+  function blocks(){
+    const out=[];const push=(tag,text)=>{text=text.replace(/ /g,' ').trim();if(text)out.push({tag,text})};
+    for(const n of ed.childNodes){
+      if(n.nodeType===3){push('p',n.textContent);continue}
+      if(n.nodeType!==1)continue;
+      const t=n.tagName.toLowerCase();
+      push(t==='h2'||t==='h1'?'h2':t==='h3'||t==='h4'?'h3':'p',n.innerText??n.textContent);
+    }
+    return out;
+  }
+  const toHTML=b=>b.map(x=>`<${x.tag}>${esc(x.text).replace(/\n/g,'<br>')}</${x.tag}>`).join('\n');
+  const save=()=>store.set(KEY,{title:title.value,date:date.value,hero,blocks:blocks()});
+  function refresh(){
+    $('path').textContent=`ericbremner.ca/blog/${date.value||'YYYY-MM-DD'}/${slug(title.value)||'your-title'}`;
+    const w=(ed.innerText||'').trim().split(/\s+/).filter(Boolean).length;$('count').textContent=`${w} word${w===1?'':'s'}`;
+  }
+  function current(){
+    const sel=getSelection();let n=sel.rangeCount?sel.getRangeAt(0).startContainer:null;
+    while(n&&n.parentNode!==ed)n=n.parentNode;
+    const t=n&&n.nodeType===1?n.tagName.toLowerCase():'p';
+    for(const b of document.querySelectorAll('.tools button'))b.setAttribute('aria-pressed',String(b.dataset.tag===t));
+  }
+  const seed=()=>{if(!ed.firstChild){ed.innerHTML='<p><br></p>';const r=document.createRange();r.setStart(ed.firstChild,0);getSelection().removeAllRanges();getSelection().addRange(r)}};
+  const draft=store.get(KEY);
+  title.value=draft?.title||'';date.value=draft?.date||today();hero=draft?.hero?String(draft.hero):'';
+  if(draft?.blocks?.length)ed.innerHTML=toHTML(draft.blocks);
+  try{document.execCommand('defaultParagraphSeparator',false,'p')}catch{}
+  refresh();
+  for(const b of document.querySelectorAll('.tools button')){
+    b.addEventListener('mousedown',e=>e.preventDefault());
+    b.addEventListener('click',()=>{ed.focus();seed();document.execCommand('formatBlock',false,b.dataset.tag);current();save()});
+  }
+  ed.addEventListener('focus',seed);
+  ed.addEventListener('blur',()=>{if(!(ed.innerText||'').trim())ed.innerHTML=''});
+  ed.addEventListener('paste',e=>{
+    e.preventDefault();const t=(e.clipboardData||window.clipboardData).getData('text/plain');
+    const ps=t.split(/\r?\n\s*\r?\n/).map(s=>s.trim()).filter(Boolean);
+    if(ps.length<=1)document.execCommand('insertText',false,t);
+    else document.execCommand('insertHTML',false,ps.map(p=>`<p>${esc(p).replace(/\n/g,'<br>')}</p>`).join(''));
+  });
+  ed.addEventListener('input',()=>{refresh();save()});
+  document.addEventListener('selectionchange',()=>{if(document.activeElement===ed)current()});
+  for(const el of [title,date])el.addEventListener('input',()=>{refresh();save()});
+  $('clear').addEventListener('click',()=>{
+    const c=$('clear');
+    if(c.dataset.sure!=='1'){c.dataset.sure='1';c.textContent='Clear everything?';setTimeout(()=>{c.dataset.sure='';c.textContent='Clear'},3000);return}
+    title.value='';ed.innerHTML='';date.value=today();setHero('');c.dataset.sure='';c.textContent='Clear';
+    store.del(KEY);refresh();$('bmsg').textContent='';
+  });
+
+  // Recent images feed both the hero picker and the Media gallery.
+  let images=[];
+  function setHero(id){hero=String(id||'');for(const b of $('heroes').children)b.setAttribute('aria-pressed',String(b.dataset.id===hero));save()}
+  function drawImages(){
+    $('heroes').innerHTML=`<button type="button" data-id="" aria-pressed="${hero===''}">None</button>`+images.map(i=>`<button type="button" data-id="${i.media_id}" aria-pressed="${String(i.media_id)===hero}" aria-label="${esc(i.alt||i.name)}"><img src="${esc(i.thumbnail_url||i.url)}" alt="" loading="lazy"></button>`).join('');
+    $('gallery').innerHTML=images.length?images.map(i=>`<img src="${esc(i.thumbnail_url||i.url)}" alt="${esc(i.alt||'')}" loading="lazy">`).join(''):'<div class="note">No images yet.</div>';
+  }
+  $('heroes').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setHero(b.dataset.id)});
+  async function loadImages(){
+    if(!B.can.image&&!B.can.post)return;
+    try{images=(await api(B.api.images+'?limit=24')).images||[];drawImages()}catch{}
+  }
+
+  async function send(publish){
+    const b=blocks(),m=$('bmsg');
+    if(!title.value.trim()){say(m,'Add a title first.','err');title.focus();return}
+    if(!date.value){say(m,'Pick a date.','err');date.focus();return}
+    if(!b.length){say(m,'Write something first.','err');ed.focus();return}
+    for(const id of ['draft','pub'])$(id).disabled=true;
+    say(m,publish?'Publishing…':'Saving draft…');
+    try{
+      const input={title:title.value.trim(),date:date.value,body_html:toHTML(b),publish};
+      if(hero)input.hero_media_id=Number(hero);
+      const p=await api(B.api.post,{method:'POST',json:input});
+      say(m,publish?'Published.':'Saved as a draft.','ok',p.published?{href:p.url,label:'View post'}:{href:p.canvas_url||p.edit_url,label:'Open in Canvas'});
+      store.del(KEY);
+    }catch(e){showErr(m,e,'The site had a problem, and the post may have been created. Check your blog before trying again.')}
+    finally{for(const id of ['draft','pub'])$(id).disabled=false}
+  }
+  $('draft').addEventListener('click',()=>send(false));
+  $('pub').addEventListener('click',()=>send(true));
+
+  // ---------- media ----------
+  const items=[];let seq=0,busy=false;
+  const baseName=n=>n.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').trim();
+  async function shrink(file){
+    if(file.type==='image/gif')return file;
+    let bmp;
+    try{bmp=await createImageBitmap(file,{imageOrientation:'from-image'})}
+    catch{if(/^image\/(jpeg|png|webp)$/.test(file.type)&&file.size<9.5e6)return file;throw new Error('This picture’s format can’t be read here. Try a JPEG or PNG.')}
+    const sc=Math.min(1,2400/Math.max(bmp.width,bmp.height));
+    const c=document.createElement('canvas');c.width=Math.round(bmp.width*sc);c.height=Math.round(bmp.height*sc);
+    c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);bmp.close?.();
+    const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.86));
+    if(!blob)throw new Error('Couldn’t prepare this picture.');
+    return blob;
+  }
+  function renderItems(){
+    $('items').innerHTML=items.map(it=>`<div class="item" data-id="${it.id}">
+      <img src="${it.url}" alt="">
+      <div>
+        <label for="alt${it.id}">Alt text (what's in the picture)</label>
+        <input id="alt${it.id}" data-k="alt" value="${esc(it.alt)}" ${it.state==='done'||it.state==='busy'?'disabled':''} placeholder="e.g. Kids at Niagara Falls" enterkeyhint="done">
+        <div class="st ${it.state==='err'?'err':it.state==='done'?'ok':''}">${esc(it.note)}</div>
+        ${it.state==='ready'||it.state==='err'?`<button class="rm" data-k="rm" type="button">Remove</button>`:''}
+      </div></div>`).join('');
+    $('mact').hidden=!items.length;
+    $('up').disabled=busy||!items.some(i=>i.state==='ready'||i.state==='err');
+  }
+  function addFiles(list){
+    for(const f of list){if(!/^image\//.test(f.type)&&!/\.(heic|heif)$/i.test(f.name))continue;
+      items.push({id:++seq,file:f,url:URL.createObjectURL(f),alt:'',name:baseName(f.name),state:'ready',note:`${(f.size/1048576).toFixed(1)} MB · ready`});}
+    renderItems();$('mmsg').textContent='';
+    const first=items.find(i=>i.state==='ready'&&!i.alt);if(first)$('alt'+first.id)?.focus();
+  }
+  for(const id of ['files','cam'])$(id).addEventListener('change',e=>{addFiles(e.target.files);e.target.value=''});
+  $('items').addEventListener('input',e=>{const card=e.target.closest('.item');if(!card)return;const it=items.find(i=>i.id==card.dataset.id);if(it&&e.target.dataset.k==='alt')it.alt=e.target.value});
+  $('items').addEventListener('click',e=>{if(e.target.dataset.k!=='rm')return;const id=e.target.closest('.item').dataset.id;const i=items.findIndex(x=>x.id==id);if(i>-1){URL.revokeObjectURL(items[i].url);items.splice(i,1);renderItems()}});
+  $('mclear').addEventListener('click',()=>{if(busy)return;for(const i of items)URL.revokeObjectURL(i.url);items.length=0;renderItems();$('mmsg').textContent=''});
+  $('up').addEventListener('click',async()=>{
+    const todo=items.filter(i=>i.state==='ready'||i.state==='err');
+    const missing=todo.find(i=>!i.alt.trim());
+    if(missing){say($('mmsg'),'Each picture needs alt text: a few words on what’s in it.','err');$('alt'+missing.id)?.focus();return}
+    busy=true;let ok=0;
+    for(const it of todo){
+      it.state='busy';it.note='Preparing…';renderItems();
+      try{
+        const blob=await shrink(it.file);it.note='Uploading…';renderItems();
+        const ext=blob.type==='image/gif'?'.gif':blob.type==='image/png'?'.png':blob.type==='image/webp'?'.webp':'.jpg';
+        const fname=(it.name||'photo').replace(/[^\w.-]+/g,'-')+ext;
+        const form=new FormData();form.append('file',blob,fname);form.append('filename',fname);form.append('alt',it.alt.trim());
+        const r=await api(B.api.image,{method:'POST',form});
+        it.state='done';it.note=`Saved as image #${r.media_id}`;ok++;
+        if(!images.some(i=>i.media_id===r.media_id))images.unshift(r);
+      }catch(e){it.state='err';it.note=e?.code==='auth'?'Signed out. Sign in again, then retry.':e?.code==='server'?'The site had a problem; it may have been saved. Check below before retrying.':(e?.message||'Failed')}
+      renderItems();
+    }
+    busy=false;renderItems();drawImages();
+    say($('mmsg'),ok?`${ok} picture${ok>1?'s':''} saved to your site.${ok===todo.length?'':' Some failed; see above.'}`:'Nothing was uploaded.',ok===todo.length?'ok':'err',todo.some(i=>i.note.startsWith('Signed out'))?{href:B.login,label:'Sign in'}:null);
+  });
+
+  // ---------- schedule ----------
+  const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const t12=h=>{const [a,b]=h.split(':').map(Number);return `${(a%12)||12}:${pad(b)} ${a>=12?'PM':'AM'}`};
+  const frac=h=>{const [a,b]=h.split(':').map(Number);return (a+b/60)/24};
+  const who=p=>p==='eric'?'Eric':p==='sarah'?'Sarah':'—';
+  const dur=h=>{const d=Math.floor(h/24),r=h%24;return r?`${d} d ${r} h`:`${d} d`};
+  let sched=null,showEarlier=false,loading=false;
+  async function loadSchedule(){
+    if(loading)return;loading=true;
+    if(!sched){const c=store.get(SKEY);if(c?.data){sched=c.data;drawSchedule();$('fresh').textContent=`Saved copy from ${new Date(c.at).toLocaleString()}. Updating…`}}
+    try{sched=await api(B.api.schedule);store.set(SKEY,{at:Date.now(),data:sched});drawSchedule();$('fresh').textContent=`Updated ${new Date().toLocaleString()}`}
+    catch(e){
+      if(sched)$('fresh').textContent=e.code==='auth'?'Signed out; showing the saved copy.':'Couldn’t update; showing the saved copy.';
+      else{$('months').innerHTML='<div class="card"></div>';showErr($('months').firstChild,e);$('months').firstChild.className='card'}
+    }finally{loading=false}
+  }
+  $('reload').addEventListener('click',loadSchedule);
+  function hoursFor(e){
+    if(!e)return [0,0];
+    if(e.day_type==='parenting')return e.parent==='eric'?[24,0]:[0,24];
+    if(e.day_type==='exchange'&&e.exchange_time){const b=Math.round(frac(e.exchange_time)*24),a=24-b;return e.exchange_type==='eric_to_sarah'?[b,a]:[a,b]}
+    return [0,0];
+  }
+  function bar(e){
+    if(e?.day_type==='parenting')return `<span class="${e.parent==='eric'?'e':'s'}" style="width:100%"></span>`;
+    if(e?.day_type==='exchange'&&e.exchange_time){const p=frac(e.exchange_time)*100,f=e.exchange_type==='eric_to_sarah';return `<span class="${f?'e':'s'}" style="width:${p.toFixed(1)}%"></span><span class="${f?'s':'e'}" style="width:${(100-p).toFixed(1)}%"></span>`}
+    return '<span class="u" style="width:100%"></span>';
+  }
+  function transport(e){
+    if(!e||e.day_type!=='exchange')return '';
+    if(e.school_day==='school'&&e.transportation)return e.transportation==='bus'?'Bus':'Pickup';
+    if(e.school_day==='non_school'&&e.driver)return `${who(e.driver)} drives`;
+    return '';
+  }
+  function drawSchedule(){
+    if(!sched)return;
+    const days=Array.isArray(sched.days)?sched.days:[];
+    const idx={};for(const d of days)if(/^\d{4}-\d{2}-\d{2}$/.test(String(d.day_date)))idx[d.day_date]=d;
+    const t=today(),now=new Date(),hourNow=now.getHours()+now.getMinutes()/60,curKey=now.getFullYear()*12+now.getMonth();
+    const te=idx[t];let nowText='Unassigned',nowSub='';
+    if(te?.day_type==='parenting')nowText=who(te.parent);
+    else if(te?.day_type==='exchange'&&te.exchange_time){const first=te.exchange_type==='eric_to_sarah'?'eric':'sarah',before=hourNow<frac(te.exchange_time)*24;nowText=who(before?first:(first==='eric'?'sarah':'eric'));nowSub=`Exchange today at ${t12(te.exchange_time)}`}
+    const next=days.filter(d=>d.day_type==='exchange'&&d.exchange_time&&(d.day_date>t||(d.day_date===t&&frac(d.exchange_time)*24>hourNow))).sort((a,b)=>a.day_date.localeCompare(b.day_date))[0];
+    let nextText='None scheduled',nextSub='';
+    if(next){const dt=new Date(next.day_date+'T12:00');nextText=`${DOW[dt.getDay()]} ${MON[dt.getMonth()].slice(0,3)} ${dt.getDate()}, ${t12(next.exchange_time)}`;nextSub=[next.exchange_type==='eric_to_sarah'?'Eric → Sarah':'Sarah → Eric',transport(next),next.occasion].filter(Boolean).join(' · ')}
+    $('now').innerHTML=`<div><small>With the kids now</small><strong>${esc(nowText)}</strong><span>${esc(nowSub)}</span></div><div><small>Next exchange</small><strong>${esc(nextText)}</strong><span>${esc(nextSub)}</span></div>`;
+    const months=(Array.isArray(sched.months)?sched.months:[]).map(m=>({year:Number(m.year),month:Number(m.month)})).filter(m=>m.year>1999&&m.month>=1&&m.month<=12).sort((a,b)=>a.year-b.year||a.month-b.month);
+    const tot={};let ye=0,ys=0;
+    for(const m of months){let e=0,s=0;const n=new Date(m.year,m.month,0).getDate();for(let d=1;d<=n;d++){const [a,b]=hoursFor(idx[`${m.year}-${pad(m.month)}-${pad(d)}`]);e+=a;s+=b}ye+=e;ys+=s;tot[m.year+'-'+m.month]={e,s,ye,ys}}
+    $('earlier').hidden=!months.some(m=>m.year*12+m.month-1<curKey)||showEarlier;
+    const list=showEarlier?months:months.filter(m=>m.year*12+m.month-1>=curKey);
+    $('months').innerHTML=list.length?list.map(m=>{
+      const n=new Date(m.year,m.month,0).getDate(),first=new Date(m.year,m.month-1,1).getDay(),h=tot[m.year+'-'+m.month],v=h.e-h.s;
+      let cells=DOW.map(d=>`<div class="dow">${d}</div>`).join('')+'<div class="day pad"></div>'.repeat(first);
+      for(let d=1;d<=n;d++){const ds=`${m.year}-${pad(m.month)}-${pad(d)}`,e=idx[ds],tr=transport(e);
+        cells+=`<div class="day${ds===t?' today':''}" title="${esc([ds,e?.occasion,e?.label,tr].filter(Boolean).join(' · '))}"><span class="n">${d}</span>${e?.occasion?`<span class="oc">${esc(e.occasion)}</span>`:''}${e?.day_type==='exchange'&&e.exchange_time?`<span class="x">${esc(t12(e.exchange_time))}</span>`:''}${e?.label?`<span class="lb">${esc(e.label)}</span>`:''}${tr?`<span class="tr">${esc(tr)}</span>`:''}<div class="bar">${bar(e)}</div></div>`}
+      return `<div class="card month"><h2>${MON[m.month-1]} ${m.year}</h2><div class="tot"><span>Eric <b>${dur(h.e)}</b></span><span>Sarah <b>${dur(h.s)}</b></span><span>${v===0?'Even':`${v>0?'Eric':'Sarah'} +${Math.abs(v)} h`}</span><span>Running total: Eric ${h.ye} h · Sarah ${h.ys} h</span></div><div class="grid">${cells}</div></div>`;
+    }).join(''):'<div class="card">No upcoming months are set up. Add months in Drupal under Configuration → Parenting Schedule.</div>';
+  }
+  $('earlier').addEventListener('click',()=>{showEarlier=true;drawSchedule()});
+
+  // ---------- tabs ----------
+  const TABS=['blog','media','schedule'].filter(t=>t==='blog'?B.can.post:t==='media'?B.can.image:B.can.schedule);
+  for(const t of ['blog','media','schedule'])if(!TABS.includes(t))$('t-'+t).remove();
+  function show(){
+    const t=TABS.includes(location.hash.slice(1))?location.hash.slice(1):TABS[0];
+    for(const k of ['blog','media','schedule']){$(k).hidden=k!==t;const tab=$('t-'+k);if(tab){tab.setAttribute('aria-selected',String(k===t));tab.tabIndex=k===t?0:-1}}
+    if(t==='schedule')loadSchedule();
+  }
+  addEventListener('hashchange',()=>{show();scrollTo(0,0)});
+  document.querySelector('nav').addEventListener('keydown',e=>{
+    if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;
+    const cur=TABS.includes(location.hash.slice(1))?location.hash.slice(1):TABS[0];
+    const n=TABS[(TABS.indexOf(cur)+(e.key==='ArrowRight'?1:TABS.length-1))%TABS.length];location.hash=n;$('t-'+n).focus();
+  });
+  // Coming back to the app after a while: refresh what's on screen.
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!$('schedule').hidden)loadSchedule()});
+  if(!TABS.length)$('blog').innerHTML='<div class="card">Your account can’t create posts, add images or view the schedule.</div>';
+  show();loadImages();
+}
+</script>
+</body>
+</html>

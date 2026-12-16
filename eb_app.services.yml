@@ -1,0 +1,4 @@
+services:
+  eb_app.content:
+    class: Drupal\eb_app\AppContent
+    arguments: ['@entity_type.manager', '@current_user', '@file.repository', '@file_system', '@file_url_generator', '@token', '@transliteration']

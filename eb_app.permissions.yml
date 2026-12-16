@@ -1,0 +1,3 @@
+use eb app:
+  title: 'Use the EB App'
+  description: 'Open /app. What you can do in it still depends on your other permissions (creating blog posts, adding images, viewing the parenting schedule).'

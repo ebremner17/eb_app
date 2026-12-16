@@ -1,0 +1,12 @@
+name: 'EB App'
+type: module
+description: 'A phone app at /app for writing blog posts, uploading images and viewing the parenting schedule. Add it to the iPhone Home Screen.'
+core_version_requirement: ^11
+package: Custom
+dependencies:
+  - drupal:node
+  - drupal:media
+  - drupal:file
+  - drupal:canvas
+  - eb_blog:eb_blog
+  - parenting_schedule:parenting_schedule

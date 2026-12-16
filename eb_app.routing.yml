@@ -1,0 +1,49 @@
+eb_app.app:
+  path: '/app'
+  defaults:
+    _controller: '\Drupal\eb_app\Controller\AppController::app'
+  options:
+    no_cache: TRUE
+  requirements:
+    # Sign-in and permission are checked in the controller, so a signed-out
+    # visitor is sent to the login form and then back here.
+    _access: 'TRUE'
+
+eb_app.manifest:
+  path: '/app/manifest.webmanifest'
+  defaults:
+    _controller: '\Drupal\eb_app\Controller\AppController::manifest'
+  requirements:
+    _access: 'TRUE'
+
+eb_app.api_post:
+  path: '/app/api/post'
+  methods: [POST]
+  defaults:
+    _controller: '\Drupal\eb_app\Controller\AppController::createPost'
+  options:
+    no_cache: TRUE
+  requirements:
+    _permission: 'use eb app'
+    _csrf_request_header_token: 'TRUE'
+
+eb_app.api_image:
+  path: '/app/api/image'
+  methods: [POST]
+  defaults:
+    _controller: '\Drupal\eb_app\Controller\AppController::uploadImage'
+  options:
+    no_cache: TRUE
+  requirements:
+    _permission: 'use eb app'
+    _csrf_request_header_token: 'TRUE'
+
+eb_app.api_images:
+  path: '/app/api/images'
+  methods: [GET]
+  defaults:
+    _controller: '\Drupal\eb_app\Controller\AppController::recentImages'
+  options:
+    no_cache: TRUE
+  requirements:
+    _permission: 'use eb app'
