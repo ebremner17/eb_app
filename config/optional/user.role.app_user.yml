@@ -1,0 +1,15 @@
+langcode: en
+status: true
+dependencies:
+  module:
+    - eb_app
+    - parenting_schedule
+    - school_schedule
+id: app_user
+label: 'App User'
+weight: 11
+is_admin: false
+permissions:
+  - 'access parenting schedule'
+  - 'access school schedule'
+  - 'use eb app'

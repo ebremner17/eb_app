@@ -241,8 +241,12 @@ class AppContent {
   }
 
   public function recentImages(int $limit): array {
-    if (!$this->currentUser->hasPermission('view media')) {
-      return [];
+    // Only the Media tab and the blog's hero picker use this list, so someone
+    // who can do neither (e.g. a schedule-only account) gets nothing.
+    $can_use = $this->entityTypeManager->getAccessControlHandler('media')->createAccess('image', $this->currentUser)
+      || $this->entityTypeManager->getAccessControlHandler('node')->createAccess('eb_blog', $this->currentUser);
+    if (!$can_use || !$this->currentUser->hasPermission('view media')) {
+      throw new AppException('You do not have permission to use pictures in the app.', 403);
     }
     $storage = $this->entityTypeManager->getStorage('media');
     $ids = $storage->getQuery()

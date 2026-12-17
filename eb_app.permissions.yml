@@ -1,3 +1,3 @@
 use eb app:
   title: 'Use the EB App'
-  description: 'Open /app. What you can do in it still depends on your other permissions (creating blog posts, adding images, viewing the parenting schedule).'
+  description: 'Open /app. Each tab also needs its own permission: creating Blog posts (New blog), creating Image media (Media), viewing the parenting schedule (Schedule) or the school schedule (School). For a schedule-only account, give only this plus the two schedule permissions.'

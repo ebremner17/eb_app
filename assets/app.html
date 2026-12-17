@@ -506,7 +506,7 @@ h2.sub{font:800 20px "Red Hat Display",sans-serif;margin:24px 0 10px}
   // Coming back to the app after a while: refresh what's on screen.
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;if(!$('schedule').hidden)loadSchedule();if(!$('school').hidden)loadSchool()});
   if(!TABS.length)$('blog').innerHTML='<div class="card">Your account can’t create posts, add images or view the schedules.</div>';
-  show();loadImages();
+  show();if(B.can.post||B.can.image)loadImages();
 }
 </script>
 </body>

@@ -24,6 +24,26 @@ OAuth or API keys. Every change it makes sends Drupal's CSRF token.
 - The Schedule tab also needs `access parenting schedule`.
 - The School tab also needs `access school schedule`.
 
+### App User role
+
+The module ships an **App User** role (`app_user`) for people who should only
+see the schedules, e.g. Sarah or Joni: `use eb app`, `access parenting schedule`
+and `access school schedule`. They get the Schedule and School tabs; New blog
+and Media are hidden, and the site refuses blog posts and pictures from them.
+
+- New sites: created from `config/optional/user.role.app_user.yml` when the
+  module is installed.
+- Existing sites: created by `eb_app_post_update_add_app_user_role()` when
+  you run `drush updb`. Export it with `drush cex` so `drush cim` keeps it.
+
+Give someone access:
+
+```bash
+drush user:create sarah --mail=sarah@example.com
+drush user:role:add app_user sarah
+drush uli --name=sarah   # one-time link to set a password
+```
+
 ## Deploy to ericbremner.ca
 
 1. Push this folder to its own repository, `ebremner17/eb_app`, like the
