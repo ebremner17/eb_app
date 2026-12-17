@@ -1,7 +1,7 @@
 # eb_app
 
 A small phone app served by the site itself at **/app**. You add it to the
-iPhone Home Screen, and it opens full screen like a normal app. It has three tabs:
+iPhone Home Screen, and it opens full screen like a normal app. It has four tabs:
 
 - **New blog**: title, date, optional hero picture, and text with headings.
   It creates an `eb_blog` post with its Canvas page, either as a draft or
@@ -9,6 +9,10 @@ iPhone Home Screen, and it opens full screen like a normal app. It has three tab
 - **Media**: choose pictures from the phone (or take one with the camera),
   add alt text, and save each one as an **Image** media item.
 - **Schedule**: the parenting schedule, read from `/api/parenting-schedule`.
+- **School**: the school schedule (AM/PM transport, responsible parent,
+  notes and no-school days) for Finnley or Amelia, read from
+  `/api/school-schedule`. Shown only when the `school_schedule` module is
+  enabled.
 
 It signs in with the normal Drupal login, so it needs no Claude, connector,
 OAuth or API keys. Every change it makes sends Drupal's CSRF token.
@@ -18,6 +22,7 @@ OAuth or API keys. Every change it makes sends Drupal's CSRF token.
 - `use eb app`: open the app and create posts and pictures. Admins already
   have it. Give it to another role only if that role should post.
 - The Schedule tab also needs `access parenting schedule`.
+- The School tab also needs `access school schedule`.
 
 ## Deploy to ericbremner.ca
 

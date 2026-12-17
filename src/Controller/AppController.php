@@ -43,12 +43,16 @@ class AppController extends ControllerBase {
       return new Response('Your account is not allowed to use this app. Give it the "Use the EB App" permission.', 403, ['Content-Type' => 'text/plain; charset=utf-8']);
     }
 
+    // The School tab is optional: it needs the school_schedule module.
+    $has_school = $this->moduleHandler()->moduleExists('school_schedule');
+
     $boot = [
       'user' => $user->getDisplayName(),
       'can' => [
         'post' => $this->entityTypeManager()->getAccessControlHandler('node')->createAccess('eb_blog', $user),
         'image' => $this->entityTypeManager()->getAccessControlHandler('media')->createAccess('image', $user),
         'schedule' => $user->hasPermission('access parenting schedule'),
+        'school' => $has_school && $user->hasPermission('access school schedule'),
       ],
       'api' => [
         'token' => Url::fromRoute('system.csrftoken')->toString(),
@@ -56,6 +60,7 @@ class AppController extends ControllerBase {
         'image' => Url::fromRoute('eb_app.api_image')->toString(),
         'images' => Url::fromRoute('eb_app.api_images')->toString(),
         'schedule' => Url::fromRoute('parenting_schedule.api')->toString(),
+        'school' => $has_school ? Url::fromRoute('school_schedule.api')->toString() : NULL,
       ],
       'logout' => Url::fromRoute('user.logout')->toString(),
       'login' => Url::fromRoute('user.login', [], ['query' => ['destination' => '/app']])->toString(),

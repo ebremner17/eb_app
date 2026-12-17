@@ -1,6 +1,6 @@
 {
     "name": "ebremner17/eb_app",
-    "description": "Phone app at /app for ericbremner.ca: blog posts, image uploads and the parenting schedule.",
+    "description": "Phone app at /app for ericbremner.ca: blog posts, image uploads and the parenting and school schedules.",
     "type": "drupal-custom-module",
     "homepage": "https://github.com/ebremner17/eb_app",
     "keywords": ["Drupal"]

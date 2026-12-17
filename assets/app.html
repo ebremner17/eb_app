@@ -100,7 +100,13 @@ h2.sub{font:800 20px "Red Hat Display",sans-serif;margin:24px 0 10px}
 .bar span{display:block;height:100%}
 .e{background:var(--eric)}.s{background:var(--sarah)}.u{background:var(--none)}
 .pad{border:0;background:none}
-@media(max-width:560px){.day{min-height:64px;font-size:10.5px}.day .lb,.day .tr{font-size:9.5px;line-height:1.15;-webkit-hyphens:auto;hyphens:auto}}
+.grid.wk{grid-template-columns:repeat(5,minmax(0,1fr))}
+.day .tp{font-weight:500;overflow-wrap:anywhere}
+.kids{display:flex;gap:6px;margin-bottom:12px}
+.kids button{flex:1;min-height:44px;border:2px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:700 15px "Red Hat Text",sans-serif;cursor:pointer}
+.kids button[aria-pressed=true]{border-color:var(--acc);background:var(--acc);color:#fff}
+.kids button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media(max-width:560px){.day{min-height:64px;font-size:10.5px}.day .lb,.day .tr,.day .tp{font-size:9.5px;line-height:1.15;-webkit-hyphens:auto;hyphens:auto}}
 .more{margin-bottom:16px}
 </style>
 </head>
@@ -114,6 +120,7 @@ h2.sub{font:800 20px "Red Hat Display",sans-serif;margin:24px 0 10px}
     <a href="#blog" role="tab" id="t-blog" aria-controls="blog">New blog</a>
     <a href="#media" role="tab" id="t-media" aria-controls="media">Media</a>
     <a href="#schedule" role="tab" id="t-schedule" aria-controls="schedule">Schedule</a>
+    <a href="#school" role="tab" id="t-school" aria-controls="school">School</a>
   </nav>
 </div></header>
 <main>
@@ -163,6 +170,18 @@ h2.sub{font:800 20px "Red Hat Display",sans-serif;margin:24px 0 10px}
     <button class="btn alt more" id="earlier" type="button" hidden>Show earlier months</button>
     <div id="months"><div class="card">Loading the schedule…</div></div>
     <div class="note" id="fresh"></div>
+  </section>
+
+  <section id="school" role="tabpanel" aria-labelledby="t-school" hidden>
+    <div class="kids" id="kids" role="group" aria-label="Child">
+      <button type="button" data-kid="finnley" aria-pressed="true">Finnley</button>
+      <button type="button" data-kid="amelia" aria-pressed="false">Amelia</button>
+    </div>
+    <div class="now" id="snow"></div>
+    <div class="legend"><span><i class="e"></i>Eric</span><span><i class="s"></i>Sarah</span><span><i class="u"></i>No school / not set</span><button class="btn alt" id="sreload" type="button">Refresh</button></div>
+    <button class="btn alt more" id="searlier" type="button" hidden>Show earlier months</button>
+    <div id="smonths"><div class="card">Loading the school schedule…</div></div>
+    <div class="note" id="sfresh"></div>
   </section>
 </main>
 <script id="boot" type="application/json">__BOOT__</script>
@@ -412,13 +431,71 @@ h2.sub{font:800 20px "Red Hat Display",sans-serif;margin:24px 0 10px}
   }
   $('earlier').addEventListener('click',()=>{showEarlier=true;drawSchedule()});
 
+  // ---------- school schedule ----------
+  // Same data as /school-schedule on the site: one entry per child per school
+  // day. The bar on each day shows that day's responsible parent.
+  const KIDS={finnley:'Finnley',amelia:'Amelia'},KIDKEY='ebSchoolKid',SCKEY='ebSchoolCopy';
+  const AMS={bus:'Bus',dropoff:'Drop-off',late_arrival:'Late arrival'},PMS={bus:'Bus',pickup:'Pickup',early_pickup:'Early pickup'};
+  const WK=['Mon','Tue','Wed','Thu','Fri'];
+  let school=null,schoolEarlier=false,schoolLoading=false,kid=KIDS[store.get(KIDKEY)]?store.get(KIDKEY):'finnley';
+  async function loadSchool(){
+    if(schoolLoading)return;schoolLoading=true;
+    if(!school){const c=store.get(SCKEY);if(c?.data){school=c.data;drawSchool();$('sfresh').textContent=`Saved copy from ${new Date(c.at).toLocaleString()}. Updating…`}}
+    try{school=await api(B.api.school);store.set(SCKEY,{at:Date.now(),data:school});drawSchool();$('sfresh').textContent=`Updated ${new Date().toLocaleString()}`}
+    catch(e){
+      if(school)$('sfresh').textContent=e.code==='auth'?'Signed out; showing the saved copy.':'Couldn’t update; showing the saved copy.';
+      else{$('smonths').innerHTML='<div class="card"></div>';showErr($('smonths').firstChild,e);$('smonths').firstChild.className='card'}
+    }finally{schoolLoading=false}
+  }
+  $('sreload').addEventListener('click',loadSchool);
+  $('searlier').addEventListener('click',()=>{schoolEarlier=true;drawSchool()});
+  $('kids').addEventListener('click',ev=>{const b=ev.target.closest('button[data-kid]');if(!b||!KIDS[b.dataset.kid])return;kid=b.dataset.kid;store.set(KIDKEY,kid);drawSchool()});
+  const isSchool=e=>!!e&&Number(e.is_school_day)!==0;
+  function amText(e){const t=AMS[e.am_option]||e.am_option;if(!t)return '';return `AM ${t}${e.am_option==='late_arrival'&&e.late_arrival_parent?` (${who(e.late_arrival_parent)})`:''}`}
+  function pmText(e){const t=PMS[e.pm_option]||e.pm_option;if(!t)return '';return `PM ${t}${e.pm_option==='early_pickup'&&e.early_pickup_parent?` (${who(e.early_pickup_parent)})`:''}`}
+  function schoolSub(e){return [amText(e),pmText(e),e.parent?`${who(e.parent)} responsible`:'',(e.description||'').trim()].filter(Boolean).join(' · ')}
+  function drawSchool(){
+    if(!school)return;
+    for(const b of $('kids').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.kid===kid));
+    const days=Array.isArray(school.days)?school.days:[];
+    const idx={};for(const d of days)if(d.child===kid&&/^\d{4}-\d{2}-\d{2}$/.test(String(d.day_date)))idx[d.day_date]=d;
+    const t=today(),now=new Date(),curKey=now.getFullYear()*12+now.getMonth(),te=idx[t];
+    let todayText,todaySub='';
+    if(now.getDay()===0||now.getDay()===6)todayText='Weekend';
+    else if(isSchool(te)){todayText='School day';todaySub=schoolSub(te)}
+    else if(te){todayText=(te.occasion_text||'').trim()||'No school'}
+    else todayText='Not set';
+    const next=Object.values(idx).filter(d=>d.day_date>t&&isSchool(d)).sort((a,b)=>a.day_date.localeCompare(b.day_date))[0];
+    let nextText='None scheduled',nextSub='';
+    if(next){const dt=new Date(next.day_date+'T12:00');nextText=`${DOW[dt.getDay()]} ${MON[dt.getMonth()].slice(0,3)} ${dt.getDate()}`;nextSub=schoolSub(next)}
+    $('snow').innerHTML=`<div><small>${esc(KIDS[kid])} today</small><strong>${esc(todayText)}</strong><span>${esc(todaySub)}</span></div><div><small>Next school day</small><strong>${esc(nextText)}</strong><span>${esc(nextSub)}</span></div>`;
+    const months=(Array.isArray(school.months)?school.months:[]).map(m=>({year:Number(m.year),month:Number(m.month)})).filter(m=>m.year>1999&&m.month>=1&&m.month<=12).sort((a,b)=>a.year-b.year||a.month-b.month);
+    $('searlier').hidden=!months.some(m=>m.year*12+m.month-1<curKey)||schoolEarlier;
+    const list=schoolEarlier?months:months.filter(m=>m.year*12+m.month-1>=curKey);
+    $('smonths').innerHTML=list.length?list.map(m=>{
+      const n=new Date(m.year,m.month,0).getDate();
+      let cells=WK.map(d=>`<div class="dow">${d}</div>`).join(''),placed=false;
+      for(let d=1;d<=n;d++){
+        const dow=new Date(m.year,m.month-1,d).getDay();if(dow===0||dow===6)continue;
+        if(!placed){cells+='<div class="day pad"></div>'.repeat(dow-1);placed=true}
+        const ds=`${m.year}-${pad(m.month)}-${pad(d)}`,e=idx[ds],sd=isSchool(e);
+        const occ=e&&!sd?(e.occasion_text||'').trim():'',desc=sd?(e.description||'').trim():'',am=sd?amText(e):'',pm=sd?pmText(e):'';
+        const cls=sd&&e.parent==='eric'?'e':sd&&e.parent==='sarah'?'s':'u';
+        cells+=`<div class="day${ds===t?' today':''}" title="${esc([ds,occ,desc,am,pm,sd&&e.parent?`${who(e.parent)} responsible`:''].filter(Boolean).join(' · '))}"><span class="n">${d}</span>${occ?`<span class="oc">${esc(occ)}</span>`:''}${desc?`<span class="lb">${esc(desc)}</span>`:''}${am?`<span class="tp">${esc(am)}</span>`:''}${pm?`<span class="tp">${esc(pm)}</span>`:''}<div class="bar"><span class="${cls}" style="width:100%"></span></div></div>`;
+      }
+      return `<div class="card month"><h2>${MON[m.month-1]} ${m.year}</h2><div class="tot"><span>${esc(KIDS[kid])}</span></div><div class="grid wk">${cells}</div></div>`;
+    }).join(''):'<div class="card">No upcoming months are set up. Add months in Drupal under Configuration → School Schedule.</div>';
+  }
+
   // ---------- tabs ----------
-  const TABS=['blog','media','schedule'].filter(t=>t==='blog'?B.can.post:t==='media'?B.can.image:B.can.schedule);
-  for(const t of ['blog','media','schedule'])if(!TABS.includes(t))$('t-'+t).remove();
+  const ALL=['blog','media','schedule','school'],CAN={blog:B.can.post,media:B.can.image,schedule:B.can.schedule,school:B.can.school&&!!B.api.school};
+  const TABS=ALL.filter(t=>CAN[t]);
+  for(const t of ALL)if(!TABS.includes(t))$('t-'+t).remove();
   function show(){
     const t=TABS.includes(location.hash.slice(1))?location.hash.slice(1):TABS[0];
-    for(const k of ['blog','media','schedule']){$(k).hidden=k!==t;const tab=$('t-'+k);if(tab){tab.setAttribute('aria-selected',String(k===t));tab.tabIndex=k===t?0:-1}}
+    for(const k of ALL){$(k).hidden=k!==t;const tab=$('t-'+k);if(tab){tab.setAttribute('aria-selected',String(k===t));tab.tabIndex=k===t?0:-1}}
     if(t==='schedule')loadSchedule();
+    if(t==='school')loadSchool();
   }
   addEventListener('hashchange',()=>{show();scrollTo(0,0)});
   document.querySelector('nav').addEventListener('keydown',e=>{
@@ -427,8 +504,8 @@ h2.sub{font:800 20px "Red Hat Display",sans-serif;margin:24px 0 10px}
     const n=TABS[(TABS.indexOf(cur)+(e.key==='ArrowRight'?1:TABS.length-1))%TABS.length];location.hash=n;$('t-'+n).focus();
   });
   // Coming back to the app after a while: refresh what's on screen.
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!$('schedule').hidden)loadSchedule()});
-  if(!TABS.length)$('blog').innerHTML='<div class="card">Your account can’t create posts, add images or view the schedule.</div>';
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;if(!$('schedule').hidden)loadSchedule();if(!$('school').hidden)loadSchool()});
+  if(!TABS.length)$('blog').innerHTML='<div class="card">Your account can’t create posts, add images or view the schedules.</div>';
   show();loadImages();
 }
 </script>

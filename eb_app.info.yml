@@ -1,6 +1,6 @@
 name: 'EB App'
 type: module
-description: 'A phone app at /app for writing blog posts, uploading images and viewing the parenting schedule. Add it to the iPhone Home Screen.'
+description: 'A phone app at /app for writing blog posts, uploading images and viewing the parenting and school schedules. Add it to the iPhone Home Screen.'
 core_version_requirement: ^11
 package: Custom
 dependencies:
